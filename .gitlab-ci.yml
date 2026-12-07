@@ -1,5 +1,6 @@
 stages:
   - test
+  - deploy
 
 check:
   stage: test
@@ -8,3 +9,19 @@ check:
     - test -f Dockerfile
     - grep -q "Версія" site/index.html
     - echo "Перевірку пройдено"
+
+deploy:
+  stage: deploy
+  image: docker:27-cli
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  variables:
+    IMAGE: web-gitlab:$CI_PIPELINE_ID
+  script:
+    - docker build -t $IMAGE .
+    - docker rm -f web-gitlab || true
+    - docker run -d --name web-gitlab --restart unless-stopped -p 8800:80 $IMAGE
+    - sleep 2
+    - INFO="deployed-by=GitLab owner=$OWNER pipeline=$CI_PIPELINE_ID commit=$CI_COMMIT_SHORT_SHA"
+    - docker exec web-gitlab sh -c "echo $INFO > /usr/share/nginx/html/info.txt"
+    - echo "DEPLOY OK"
