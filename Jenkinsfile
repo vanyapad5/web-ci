@@ -22,7 +22,9 @@ pipeline {
     stage('Деплой') {
       environment { OWNER = "${env.OWNER}" }
       steps {
+        echo "GROOVY OWNER=[${env.OWNER}]"
         sh '''
+          env | grep -i owner || echo NO-OWNER-IN-ENV
           docker rm -f web-prod || true
           docker run -d --name web-prod --restart unless-stopped \
             -p 8700:80 web-ci:$BUILD_NUMBER
