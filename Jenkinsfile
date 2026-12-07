@@ -20,6 +20,7 @@ pipeline {
       }
     }
     stage('Деплой') {
+      environment { OWNER = "${env.OWNER}" }
       steps {
         sh '''
           docker rm -f web-prod || true
