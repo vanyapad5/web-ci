@@ -15,6 +15,7 @@ deploy:
   image: docker:27-cli
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
   variables:
     IMAGE: web-gitlab:$CI_PIPELINE_ID
   script:
