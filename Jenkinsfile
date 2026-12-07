@@ -20,17 +20,14 @@ pipeline {
       }
     }
     stage('Деплой') {
-      environment { OWNER = "${env.OWNER}" }
       steps {
-        echo "GROOVY OWNER=[${env.OWNER}]"
         sh '''
-          env | grep -i owner || echo NO-OWNER-IN-ENV
           docker rm -f web-prod || true
           docker run -d --name web-prod --restart unless-stopped \
             -p 8700:80 web-ci:$BUILD_NUMBER
           sleep 2
           COMMIT=$(git rev-parse --short=8 HEAD)
-          INFO="deployed-by=Jenkins owner=$OWNER build=$BUILD_NUMBER commit=$COMMIT"
+          INFO="deployed-by=Jenkins owner=$owner build=$BUILD_NUMBER commit=$COMMIT"
           docker exec web-prod sh -c "echo $INFO > /usr/share/nginx/html/info.txt"
         '''
         echo 'DEPLOY OK'
